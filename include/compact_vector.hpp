@@ -95,7 +95,7 @@ struct compact_vector  //
         void resize(uint64_t n, uint64_t w) {
             m_size = n;
             m_width = w;
-            m_mask = -(w == 64) | ((uint64_t(1) << w) - 1);
+            m_mask = (w == 64) ? uint64_t(-1) : (uint64_t(1) << w) - 1;  // no UB shift by 64
             m_back = 0;
             m_cur_block = 0;
             m_cur_shift = 0;
