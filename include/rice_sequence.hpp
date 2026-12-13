@@ -71,6 +71,8 @@ private:
     uint64_t optimal_parameter_kiely(Iterator begin, const uint64_t n) {
         /* estimate parameter p from mean of sample */
         uint64_t sum = std::accumulate(begin, begin + n, uint64_t(0));
+        // all zeros: p = 1, and the conversion of -inf below is UB
+        if (sum == 0) return 0;
         double p = n / (static_cast<double>(sum) + n);
         const double gold = (sqrt(5.0) + 1.0) / 2.0;
         // return uint64_t(ceil(log2(-log2(gold) / log2(1 - p))));
