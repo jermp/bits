@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <cstring>
 #include <vector>
 
 #include "essentials.hpp"
@@ -159,7 +160,7 @@ struct bit_vector  //
         if (!len) return 0;
         uint64_t block = pos >> 6;
         uint64_t shift = pos & 63;
-        uint64_t mask = -(len == 64) | ((1ULL << len) - 1);
+        uint64_t mask = (len == 64) ? uint64_t(-1) : (uint64_t(1) << len) - 1;  // no UB shift by 64
         if (shift + len <= 64) {
             return m_data[block] >> shift & mask;
         } else {
@@ -170,7 +171,9 @@ struct bit_vector  //
     // fast and unsafe version: it retrieves at least 56 bits
     uint64_t get_word56(uint64_t pos) const {
         const char* base_ptr = reinterpret_cast<const char*>(m_data.data());
-        return *(reinterpret_cast<uint64_t const*>(base_ptr + (pos >> 3))) >> (pos & 7);
+        uint64_t word;  // unaligned, so memcpy: no UB, and a single load where allowed
+        std::memcpy(&word, base_ptr + (pos >> 3), sizeof(uint64_t));
+        return word >> (pos & 7);
     }
 
     // pad with zeros if extension further size is needed
